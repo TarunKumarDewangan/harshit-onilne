@@ -1,0 +1,282 @@
+/* App-wide look. Loaded last (see main.jsx) so it can override Bootstrap. */
+:root {
+    --app-navy: #14213d;
+    --app-bg: #f3f5fa;
+    --app-border: #e1e6ef;
+    --app-heading: #1b2540;
+    --app-gutter: clamp(0.75rem, 1.6vw, 2rem);
+    --app-shadow: 0 1px 3px rgba(20, 33, 61, 0.08);
+}
+
+body {
+    background-color: var(--app-bg);
+}
+
+/* ---------- Layout: pages use the full screen width ---------- */
+.app-main > .container,
+.app-main > .container-fluid {
+    max-width: none;
+    padding-inline: var(--app-gutter);
+}
+/* Single-column forms stay readable instead of stretching */
+.app-main > .container.page-narrow {
+    max-width: 960px;
+}
+.app-main > .container.page-auth {
+    max-width: 480px;
+}
+.homepage-wrapper > .container {
+    max-width: 1700px;
+    padding-inline: var(--app-gutter);
+}
+.app-main h3 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--app-heading);
+}
+
+/* ---------- Top menu ---------- */
+.app-navbar {
+    background-color: var(--app-navy);
+    padding-block: 0.4rem;
+    box-shadow: 0 2px 8px rgba(20, 33, 61, 0.25);
+}
+.app-navbar > .container-fluid {
+    padding-inline: var(--app-gutter);
+}
+.app-navbar .navbar-brand {
+    font-weight: 700;
+}
+.app-navbar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.5rem;
+    font-size: 0.925rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.8);
+}
+.app-navbar .nav-link:hover,
+.app-navbar .show > .nav-link {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+.app-navbar .nav-link.active {
+    color: #fff;
+    background-color: #0d6efd;
+}
+.app-navbar .user-name {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.app-navbar .dropdown-item {
+    font-weight: 500;
+}
+@media (min-width: 1200px) {
+    .app-navbar .navbar-nav {
+        gap: 0.15rem;
+    }
+    .app-navbar .global-search-wrapper {
+        width: clamp(150px, 16vw, 340px);
+    }
+    .app-navbar .search-results-popover {
+        left: auto;
+        width: max(100%, 340px);
+    }
+}
+/* Small laptops: text only, so the menu stays on one line */
+@media (min-width: 1200px) and (max-width: 1549.98px) {
+    .app-navbar .nav-link {
+        padding-inline: 0.5rem;
+        font-size: 0.875rem;
+    }
+    .app-navbar .nav-link > .bi {
+        display: none;
+    }
+    .app-navbar .user-name {
+        max-width: 100px;
+    }
+}
+@media (max-width: 1199.98px) {
+    .app-navbar .navbar-collapse {
+        padding-block: 0.75rem;
+        max-height: calc(100vh - 56px);
+        overflow-y: auto;
+    }
+    .app-navbar .global-search-wrapper {
+        width: 100%;
+        margin-block: 0.5rem;
+    }
+}
+
+/* ---------- Cards ---------- */
+.card {
+    border-color: var(--app-border);
+    border-radius: 0.75rem;
+}
+.app-main .card {
+    box-shadow: var(--app-shadow);
+}
+.app-main .card.bg-light {
+    background-color: #fff !important;
+}
+.stat-card {
+    border: 0;
+    border-left: 5px solid var(--stat-color);
+}
+.stat-card .stat-icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 0.75rem;
+    font-size: 1.5rem;
+    color: var(--stat-color);
+    background-color: color-mix(in srgb, var(--stat-color) 14%, #fff);
+}
+
+/* ---------- Tables ---------- */
+.app-main .table-responsive {
+    background-color: #fff;
+    border: 1px solid var(--app-border);
+    border-radius: 0.75rem;
+    box-shadow: var(--app-shadow);
+    margin-bottom: 1rem;
+}
+.app-main .card .table-responsive {
+    border: 0;
+    box-shadow: none;
+    margin-bottom: 0;
+}
+.app-main .table-responsive > .table {
+    margin-bottom: 0;
+}
+.table {
+    --bs-table-hover-bg: #eef4ff;
+    --bs-table-striped-bg: #fafbfd;
+    border-color: var(--app-border);
+    vertical-align: middle;
+}
+.table > thead > tr > th {
+    background-color: #eef1f7;
+    color: #47526b;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    border-bottom-width: 1px;
+}
+.table-sm > :not(caption) > * > * {
+    padding: 0.5rem 0.65rem;
+}
+/* Rows are separated by lines only; vertical grid lines add noise */
+.table-bordered > :not(caption) > * > * {
+    border-width: 0;
+}
+.table-bordered > :not(caption) > * {
+    border-width: 0 0 1px;
+}
+.table-bordered > tbody > tr:last-child {
+    border-bottom-width: 0;
+}
+
+/* ---------- Forms, buttons, modals ---------- */
+.form-control,
+.form-select {
+    border-color: #cfd6e4;
+    border-radius: 0.5rem;
+}
+.form-control::placeholder {
+    color: #98a2b6;
+}
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #47526b;
+}
+.btn {
+    font-weight: 500;
+    border-radius: 0.5rem;
+}
+.btn-group > .btn:not(:last-child) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.btn-group > .btn:not(:first-child) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+.badge {
+    font-weight: 600;
+}
+.modal-content {
+    border: 0;
+    border-radius: 0.9rem;
+}
+.modal-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+/* ---------- Public home page ---------- */
+.homepage-wrapper {
+    background-color: transparent;
+}
+.icon-placeholder {
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+    color: #0d6efd;
+    background-color: #e7f0ff;
+}
+
+/* ---------- Readability: Bootstrap's yellow and 50% white are too faint as text ---------- */
+.app-main .text-warning {
+    color: #a35a00 !important;
+}
+.app-main .btn-outline-warning {
+    --bs-btn-color: #a35a00;
+    --bs-btn-border-color: #d99a2b;
+}
+.app-main .text-white-50 {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+.app-main .btn {
+    white-space: nowrap;
+}
+.app-main .btn-outline-info {
+    --bs-btn-color: #087990;
+    --bs-btn-border-color: #3aa6bd;
+}
+.form-check-input:not(:checked) {
+    border-color: #8f9bb3;
+}
+.app-main .rounded-circle.p-3 {
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    padding: 0 !important;
+}
+
+/* Narrowest desktop widths: keep all menu items and the search box on one line */
+@media (min-width: 1200px) and (max-width: 1349.98px) {
+    .app-navbar .global-search-wrapper {
+        width: 110px;
+    }
+    .app-navbar .nav-link {
+        padding-inline: 0.42rem;
+    }
+    .app-navbar .user-name {
+        max-width: 80px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .app-main .text-end > .btn {
+        margin-block: 0.2rem;
+    }
+}

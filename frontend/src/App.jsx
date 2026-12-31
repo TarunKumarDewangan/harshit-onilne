@@ -1,4 +1,5 @@
-import { Routes, Route, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Routes, Route, Link, NavLink, useLocation } from 'react-router-dom';
 import { Container, Navbar, Nav, NavDropdown, Badge } from 'react-bootstrap';
 import PrivateRoute from './components/PrivateRoute';
 import HomePage from './pages/HomePage';
@@ -37,79 +38,71 @@ import CategoryCorrectionPage from './pages/CategoryCorrectionPage';
 import QuickEntryPage from './pages/QuickEntryPage';
 
 
+function MenuLink({ to, icon, children, ...rest }) {
+  return (
+    <Nav.Link as={NavLink} to={to} {...rest}>
+      <i className={`bi ${icon}`} aria-hidden="true"></i>{children}
+    </Nav.Link>
+  );
+}
+
 function Shell({ children }) {
   const { user, logout, showProfileModal, hideProfileModal } = useAuth();
+  const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
   const isAdmin = user?.role === 'admin';
   const isAdminOrManager = user && ['admin', 'manager'].includes(user.role);
 
+  // On phones, close the menu after a page is opened
+  useEffect(() => setMenuOpen(false), [pathname]);
+
   return (
     <>
-      <Navbar bg="light" expand="lg" className="border-bottom">
-        <Container>
+      <Navbar expand="xl" sticky="top" data-bs-theme="dark" className="app-navbar" expanded={menuOpen} onToggle={setMenuOpen}>
+        <Container fluid>
           <Navbar.Brand as={Link} to="/">Citizen Hub</Navbar.Brand>
           <Navbar.Toggle />
           <Navbar.Collapse>
             <Nav className="me-auto">
               {user ? (
-                // Navigation for LOGGED-IN users
                 <>
-                  <Nav.Link as={Link} to="/dashboard">Dashboard</Nav.Link>
-                  <Nav.Link as={Link} to="/citizens">Citizens</Nav.Link>
-                  <Nav.Link as={Link} to="/ll-registry" className="fw-bold text-primary">LL Registry</Nav.Link>
-                  <Nav.Link as={Link} to="/credit" className="fw-bold text-success">That Credit</Nav.Link>
-
-                  {/* --- START OF THE FIX --- */}
-                  {/* Added explicit menu item for Expiry Report for Admins/Managers */}
+                  <MenuLink to="/dashboard" icon="bi-speedometer2">Dashboard</MenuLink>
+                  <MenuLink to="/citizens" icon="bi-people">Citizens</MenuLink>
+                  <MenuLink to="/ll-registry" icon="bi-card-heading">LL Registry</MenuLink>
+                  <MenuLink to="/credit" icon="bi-cash-coin">That Credit</MenuLink>
                   {isAdminOrManager && (
                     <>
-                      <Nav.Link as={Link} to="/quick-entry" className="fw-bold">Quick Entry</Nav.Link>
-                      <Nav.Link as={Link} to="/reports/expiries" className="fw-bold text-danger">
-                        Expiry Report
-                      </Nav.Link>
-                      <Nav.Link as={Link} to="/admin/wa-logs" className="fw-bold text-info">
-                        WA Logs
-                      </Nav.Link>
-                      <NavDropdown title="Correction" id="correction-nav-dropdown">
+                      <MenuLink to="/quick-entry" icon="bi-lightning-charge">Quick Entry</MenuLink>
+                      <MenuLink to="/reports/expiries" icon="bi-calendar-x">Expiry Report</MenuLink>
+                      <MenuLink to="/admin/wa-logs" icon="bi-whatsapp">WA Logs</MenuLink>
+                      <NavDropdown
+                        title={<><i className="bi bi-tools" aria-hidden="true"></i>Correction</>}
+                        id="correction-nav-dropdown"
+                        active={pathname.startsWith('/corrections')}
+                        data-bs-theme="light"
+                      >
                         <NavDropdown.Item as={Link} to="/corrections/category">Category Correction</NavDropdown.Item>
                       </NavDropdown>
                     </>
                   )}
-                  {/* --- END OF THE FIX --- */}
-
-                  {/* <Nav.Link as={Link} to="/ask-for-service">Ask For Service</Nav.Link> */}
-
-                  {/*
-                  <NavDropdown title="Search">
-                    <NavDropdown.Item as={Link} to="/search/ll">LL</NavDropdown.Item>
-                    <NavDropdown.Item as={Link} to="/search/dl">DL</NavDropdown.Item>
-                    <NavDropdown.Item as={Link} to="/search/vehicle">Vehicle</NavDropdown.Item>
-                    {isAdminOrManager && <NavDropdown.Divider />}
-                    {isAdminOrManager && <NavDropdown.Item as={Link} to="/reports/expiries">Expiry Report</NavDropdown.Item>}
-                  </NavDropdown>
-                  */}
-
-                  {isAdminOrManager && (
-                    <>
-                      {/* <Nav.Link as={Link} to="/service-requests">Service Requests</Nav.Link> */}
-                      {/* <Nav.Link as={Link} to="/admin/inquiries">Document Inquiries</Nav.Link> */}
-                    </>
-                  )}
-
-                  {isAdmin && <Nav.Link as={Link} to="/admin">Admin</Nav.Link>}
+                  {isAdmin && <MenuLink to="/admin" end icon="bi-gear">Admin</MenuLink>}
                 </>
               ) : (
-                // Navigation for GUESTS (not logged in)
                 <>
-                  {/* <Nav.Link as={Link} to="/document-inquiry">Document Inquiry</Nav.Link> */}
-                  <Nav.Link as={Link} to="/login">Login</Nav.Link>
-                  <Nav.Link as={Link} to="/register">Register</Nav.Link>
+                  <MenuLink to="/login" icon="bi-box-arrow-in-right">Login</MenuLink>
+                  <MenuLink to="/register" icon="bi-person-plus">Register</MenuLink>
                 </>
               )}
             </Nav>
-            <Nav className="ms-auto d-flex align-items-center">
+            <Nav className="ms-auto align-items-xl-center" data-bs-theme="light">
               {isAdminOrManager && <GlobalSearch />}
               {user && (
-                <NavDropdown title={user.name} id="basic-nav-dropdown" align="end" className="ms-2">
+                <NavDropdown
+                  title={<><i className="bi bi-person-circle" aria-hidden="true"></i><span className="user-name">{user.name}</span></>}
+                  id="basic-nav-dropdown"
+                  align="end"
+                  className="ms-xl-2"
+                >
                   <NavDropdown.ItemText>
                     <div className="text-muted small"><strong>Mobile:</strong> {user.phone || 'N/A'}</div>
                     <div><strong>Role:</strong> <Badge bg="secondary">{user.role}</Badge></div>
@@ -123,7 +116,7 @@ function Shell({ children }) {
           </Navbar.Collapse>
         </Container>
       </Navbar>
-      {children}
+      <main className="app-main">{children}</main>
       <ToastContainerGlobal />
       <UpdateProfileModal show={showProfileModal} onHide={hideProfileModal} />
     </>

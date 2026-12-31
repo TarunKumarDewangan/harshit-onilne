@@ -7,24 +7,22 @@ import api from '../services/apiClient';
 // Helper component for the new stats
 function DashboardCard({ title, value, icon, color, link, desc }) {
     return (
-        <Card className={`h-100 border-0 shadow-sm text-white bg-${color}`}>
-            <Card.Body className="d-flex flex-column justify-content-between">
+        <Card className="h-100 stat-card" style={{ '--stat-color': `var(--bs-${color})` }}>
+            <Card.Body>
                 <div className="d-flex justify-content-between align-items-start">
                     <div>
-                        <h2 className="display-4 fw-bold mb-0">{value}</h2>
-                        <h5 className="fw-normal opacity-75">{title}</h5>
+                        <div className="text-muted fw-semibold">{title}</div>
+                        <div className="display-5 fw-bold">{value}</div>
                     </div>
-                    {icon && <i className={`bi ${icon} fs-1 opacity-50`}></i>}
+                    {icon && <div className="stat-icon"><i className={`bi ${icon}`} aria-hidden="true"></i></div>}
                 </div>
-                <div className="mt-3 pt-3 border-top border-white border-opacity-25">
-                    <div className="d-flex justify-content-between align-items-center">
-                        <small>{desc}</small>
-                        {link && (
-                            <Link to={link} className="text-white text-decoration-none fw-bold small">
-                                View Details &rarr;
-                            </Link>
-                        )}
-                    </div>
+                <div className="d-flex justify-content-between align-items-center gap-2 mt-2">
+                    <small className="text-muted">{desc}</small>
+                    {link && (
+                        <Link to={link} className="text-decoration-none fw-semibold small text-nowrap">
+                            View Details &rarr;
+                        </Link>
+                    )}
                 </div>
             </Card.Body>
         </Card>
@@ -182,7 +180,7 @@ export default function Dashboard() {
                       ) : (item.owner_name || 'N/A')}
                     </td>
                     <td>{item.owner_mobile || '-'}</td>
-                    <td><Badge bg={item.type === 'Insurance' ? 'success' : 'warning'} text="dark">{item.type || 'N/A'}</Badge></td>
+                    <td><Badge bg={item.type === 'Insurance' ? 'success' : 'warning'} text={item.type === 'Insurance' ? 'light' : 'dark'}>{item.type || 'N/A'}</Badge></td>
                     <td>{item.identifier || 'N/A'}</td>
                     <td>{item.expiry_date || '-'}</td>
                   </tr>

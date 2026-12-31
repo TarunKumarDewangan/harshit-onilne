@@ -59,7 +59,7 @@ export default function AskForServicePage() {
 
   // The form is now always visible to both guests and logged-in users.
   return (
-    <Container className="py-4">
+    <Container className="py-4 page-narrow">
       <h2 className="mb-3">Request a Service</h2>
       <Card>
         <Form onSubmit={handleSubmit}>

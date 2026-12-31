@@ -46,9 +46,9 @@ export default function LoginPage() {
   };
 
   return (
-    <Container className="py-5">
+    <Container className="py-5 page-auth">
       <Row className="justify-content-center">
-        <Col md={5}>
+        <Col>
           <Card className="shadow-sm">
             <Card.Body>
               <h3 className="mb-3">Login</h3>

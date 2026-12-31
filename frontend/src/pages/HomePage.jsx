@@ -2,13 +2,13 @@ import { Container, Row, Col, Card } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import './HomePage.css';
 
-function ServicePanel({ title, to }) {
+function ServicePanel({ title, to, icon }) {
   // The link now always points to the service page.
   return (
     <Link to={to} className="text-decoration-none">
       <Card className="service-panel text-center mb-4">
         <Card.Body>
-          <div className="icon-placeholder mb-2"></div>
+          <div className="icon-placeholder mb-2"><i className={`bi ${icon}`} aria-hidden="true"></i></div>
           <Card.Text>{title}</Card.Text>
         </Card.Body>
       </Card>
@@ -46,7 +46,7 @@ export default function HomePage() {
         <Row>
           {drivingLicenseServices.map((service, index) => (
             <Col key={index} xs={6} sm={4} md={3} lg={2}>
-              <ServicePanel title={service} to="/ask-for-service" />
+              <ServicePanel title={service} icon="bi-person-vcard" to="/ask-for-service" />
             </Col>
           ))}
         </Row>
@@ -57,7 +57,7 @@ export default function HomePage() {
         <Row>
           {vehicleServices.map((service, index) => (
             <Col key={index} xs={6} sm={4} md={3} lg={2}>
-              <ServicePanel title={service} to="/ask-for-service" />
+              <ServicePanel title={service} icon="bi-car-front" to="/ask-for-service" />
             </Col>
           ))}
         </Row>

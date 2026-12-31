@@ -309,7 +309,11 @@ export default function QuickEntryPage() {
                 <td>{item.mobile}</td>
                 <td>{item.make_model || '-'}</td>
                 {DATE_FIELDS.map((f) => <ExpiryCell key={f.key} value={item[f.key]} />)}
-                <td className="small"><div>{item.chassis_no || '-'}</div><div>{item.engine_no || '-'}</div></td>
+                <td className="small">
+                  {item.chassis_no || item.engine_no
+                    ? <><div>{item.chassis_no || '-'}</div><div>{item.engine_no || '-'}</div></>
+                    : '-'}
+                </td>
                 <td>{item.remarks || '-'}</td>
                 <td className="text-nowrap">
                   <Button size="sm" variant="outline-primary" className="me-1" disabled={saving} onClick={() => startEdit(item)}>Edit</Button>

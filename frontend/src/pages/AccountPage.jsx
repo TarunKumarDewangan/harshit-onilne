@@ -65,7 +65,7 @@ export default function AccountPage() {
   // --- END: NEW HANDLER ---
 
   return (
-    <Container className="py-4">
+    <Container className="py-4 page-narrow">
       <h3 className="mb-3">Account Settings</h3>
       <Row className="g-4">
         {/* Profile Details Link */}

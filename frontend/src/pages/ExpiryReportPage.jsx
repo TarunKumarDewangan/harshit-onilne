@@ -337,7 +337,7 @@ const handleSendNotice = async (item) => {
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={7} className="text-center">
+                <td colSpan={8} className="text-center">
                   <Spinner size="sm" className="me-2" />
                   Loading...
                 </td>
@@ -345,7 +345,7 @@ const handleSendNotice = async (item) => {
             )}
             {!loading && items.length === 0 && (
               <tr>
-                <td colSpan={7} className="text-center">
+                <td colSpan={8} className="text-center">
                   {currentPage > 1 ?
                     `No items found on page ${currentPage}. There may be a pagination issue with the backend.` :
                     'No expiring documents found for the selected filters.'
@@ -367,7 +367,7 @@ const handleSendNotice = async (item) => {
                 </td>
                 <td>{item.owner_mobile || '-'}</td>
                 <td>
-                  <Badge bg={item.type === 'Insurance' ? 'success' : 'warning'} text="dark">
+                  <Badge bg={item.type === 'Insurance' ? 'success' : 'warning'} text={item.type === 'Insurance' ? 'light' : 'dark'}>
                     {item.type || 'N/A'}
                   </Badge>
                   {item.source === 'quick' && <Badge bg="secondary" className="ms-1">Quick</Badge>}
