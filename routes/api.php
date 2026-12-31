@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\DocumentInquiryController;
 use App\Http\Controllers\Api\LlRegistryController;
 use App\Http\Controllers\Api\CreditController;
 use App\Http\Controllers\Api\WhatsAppLogController;
+use App\Http\Controllers\Api\CorrectionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -81,6 +82,10 @@ Route::middleware(['auth:sanctum', 'throttle:api_high'])->group(function () {
 
     Route::post('/reports/expiries/send-notification', [ExpiryReportController::class, 'sendManualNotification'])
         ->middleware(RoleMiddleware::class . ':admin,manager');
+
+    // Corrections (admin/manager only, enforced in the controller)
+    Route::get('/corrections/vehicle-categories', [CorrectionController::class, 'vehicleCategories']);
+    Route::patch('/corrections/vehicle-categories', [CorrectionController::class, 'updateVehicleCategories']);
 
     // Export & Backups
     Route::get('/database-backups/download', [DatabaseBackupController::class, 'download']);

@@ -2,8 +2,7 @@ import { useState, useEffect } from 'react';
 import { Modal, Button, Form, Row, Col, Alert } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import api from '../services/apiClient';
-
-const vehicleTypes = ["MCWG", "LMV", "LGV", "MGV", "TRANS(HGV)", "E-Rikshaw/E-Cart", "Road Roller", "Construction Equipment Vehicle", "Adapted Vehicle", "Agriculture Trailer", "Agriculture Tractor"];
+import { vehicleTypes } from '../constants/vehicleTypes';
 
 export default function VehicleFormModal({ show, onHide, citizenId, onCreated }) {
   const [form, setForm] = useState({

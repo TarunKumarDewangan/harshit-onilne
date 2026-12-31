@@ -9,6 +9,24 @@ class Vehicle extends Model
 {
     use HasFactory;
 
+    // Keep in sync with frontend/src/constants/vehicleTypes.js
+    public const TYPES = [
+        'MCWG',
+        'LMV',
+        'LPV',
+        'MPV',
+        'HPV',
+        'LGV',
+        'MGV',
+        'TRANS(HGV)',
+        'E-Rikshaw/E-Cart',
+        'Road Roller',
+        'Construction Equipment Vehicle',
+        'Adapted Vehicle',
+        'Agriculture Trailer',
+        'Agriculture Tractor',
+    ];
+
     protected $fillable = [
         'citizen_id',
         'registration_no',

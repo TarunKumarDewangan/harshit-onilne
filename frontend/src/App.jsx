@@ -33,6 +33,7 @@ import './Responsive.css';
 import LLRegistryPage from './pages/LLRegistryPage';
 import CreditPage from './pages/CreditPage';
 import WhatsAppLogsPage from './pages/WhatsAppLogsPage';
+import CategoryCorrectionPage from './pages/CategoryCorrectionPage';
 
 
 function Shell({ children }) {
@@ -66,6 +67,9 @@ function Shell({ children }) {
                       <Nav.Link as={Link} to="/admin/wa-logs" className="fw-bold text-info">
                         WA Logs
                       </Nav.Link>
+                      <NavDropdown title="Correction" id="correction-nav-dropdown">
+                        <NavDropdown.Item as={Link} to="/corrections/category">Category Correction</NavDropdown.Item>
+                      </NavDropdown>
                     </>
                   )}
                   {/* --- END OF THE FIX --- */}
@@ -148,6 +152,10 @@ export default function App() {
         <Route
           path="/admin/wa-logs"
           element={<PrivateRoute roles={['admin', 'manager']}><WhatsAppLogsPage /></PrivateRoute>}
+        />
+        <Route
+          path="/corrections/category"
+          element={<PrivateRoute roles={['admin', 'manager']}><CategoryCorrectionPage /></PrivateRoute>}
         />
 
         <Route path="/search/ll" element={<PrivateRoute><LLSearchPage /></PrivateRoute>} />
