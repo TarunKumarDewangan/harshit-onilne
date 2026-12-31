@@ -32,6 +32,7 @@ use App\Http\Controllers\Api\LlRegistryController;
 use App\Http\Controllers\Api\CreditController;
 use App\Http\Controllers\Api\WhatsAppLogController;
 use App\Http\Controllers\Api\CorrectionController;
+use App\Http\Controllers\Api\QuickVehicleController;
 
 /*
 |--------------------------------------------------------------------------
@@ -82,6 +83,12 @@ Route::middleware(['auth:sanctum', 'throttle:api_high'])->group(function () {
 
     Route::post('/reports/expiries/send-notification', [ExpiryReportController::class, 'sendManualNotification'])
         ->middleware(RoleMiddleware::class . ':admin,manager');
+
+    // Quick Entry for LMV/MCWG (admin/manager only, enforced in the controller)
+    Route::get('/quick-vehicles', [QuickVehicleController::class, 'index']);
+    Route::post('/quick-vehicles', [QuickVehicleController::class, 'store']);
+    Route::put('/quick-vehicles/{id}', [QuickVehicleController::class, 'update'])->whereNumber('id');
+    Route::delete('/quick-vehicles/{id}', [QuickVehicleController::class, 'destroy'])->whereNumber('id');
 
     // Corrections (admin/manager only, enforced in the controller)
     Route::get('/corrections/vehicle-categories', [CorrectionController::class, 'vehicleCategories']);

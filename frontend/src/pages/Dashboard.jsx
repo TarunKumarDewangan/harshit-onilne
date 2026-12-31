@@ -175,7 +175,7 @@ export default function Dashboard() {
                   <tr><td colSpan={5} className="text-center py-3 text-muted">No upcoming expiries found.</td></tr>
                 )}
                 {!upcomingLoading && upcomingExpiries.map((item) => (
-                  <tr key={`${item.type}-${item.record_id}`}>
+                  <tr key={`${item.source || ''}-${item.type}-${item.record_id}`}>
                     <td>
                       {item.citizen_id ? (
                         <Link to={`/citizens/${item.citizen_id}`}>{item.owner_name || 'N/A'}</Link>

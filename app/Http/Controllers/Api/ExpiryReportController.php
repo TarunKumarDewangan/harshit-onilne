@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\DrivingLicense;
 use App\Models\LearnerLicense;
+use App\Models\QuickVehicle;
 use App\Models\VehicleFitness;
 use App\Models\VehicleInsurance;
 use App\Models\VehiclePermit;
@@ -60,8 +61,9 @@ class ExpiryReportController extends Controller
             $this->fetchLicenseExpiries($allExpiries, $startDate, $endDate, $ownerName, $authUser, $docType);
         }
         $this->fetchVehicleDocumentExpiries($allExpiries, $vehicleNo, $startDate, $endDate, $ownerName, $authUser, $docType);
+        $this->fetchQuickVehicleExpiries($allExpiries, $vehicleNo, $startDate, $endDate, $ownerName, $authUser, $docType);
         $uniqueExpiries = $allExpiries->unique(function ($item) {
-            return $item['type'] . '|' . $item['record_id']; // Use record_id for uniqueness
+            return ($item['source'] ?? '') . '|' . $item['type'] . '|' . $item['record_id']; // Use record_id for uniqueness
         });
         $sortedExpiries = $uniqueExpiries->sortBy(function ($item) {
             return Carbon::createFromFormat('d-m-Y', $item['expiry_date'])->format('Y-m-d');
@@ -184,6 +186,44 @@ class ExpiryReportController extends Controller
             }
         }
     }
+
+    // Quick Entry (LMV/MCWG) vehicles keep all expiry dates on one row and have no citizen profile
+    private function fetchQuickVehicleExpiries(Collection &$allExpiries, ?string $vehicleNo, ?Carbon $startDate, ?Carbon $endDate, ?string $ownerName, User $authUser, ?string $docType)
+    {
+        $branchUserIds = null;
+        if ($authUser->role === 'manager' && $authUser->branch_id && $authUser->branch?->name !== 'Dhamtari') {
+            $branchUserIds = User::where('branch_id', $authUser->branch_id)->pluck('id');
+        }
+
+        foreach (QuickVehicle::DOCUMENTS as $typeName => $column) {
+            if ($docType && $docType !== $typeName) {
+                continue;
+            }
+
+            $records = QuickVehicle::query()
+                ->when($branchUserIds, fn($q) => $q->whereIn('user_id', $branchUserIds))
+                ->when($vehicleNo, fn($q) => $q->where('registration_no', 'like', "%{$vehicleNo}%"))
+                ->when($ownerName, fn($q) => $q->where('owner_name', 'like', "%{$ownerName}%"))
+                ->when($startDate, fn($q) => $q->whereDate($column, '>=', $startDate))
+                ->when($endDate, fn($q) => $q->whereDate($column, '<=', $endDate))
+                ->whereNotNull($column)
+                ->get();
+
+            foreach ($records as $record) {
+                $allExpiries->push([
+                    'source' => 'quick',
+                    'record_id' => $record->id,
+                    'type' => $typeName,
+                    'owner_name' => $record->owner_name,
+                    'owner_mobile' => $record->mobile,
+                    'identifier' => $record->registration_no,
+                    'expiry_date' => $record->{$column}->format('d-m-Y'),
+                    'citizen_id' => null,
+                ]);
+            }
+        }
+    }
+
     public function sendManualNotification(Request $request, WhatsAppService $whatsAppService)
     {
         $data = $request->validate([

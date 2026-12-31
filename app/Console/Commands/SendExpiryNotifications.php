@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\DrivingLicense;
 use App\Models\LearnerLicense;
+use App\Models\QuickVehicle;
+use App\Models\Vehicle;
 use App\Models\VehicleFitness;
 use App\Models\VehicleInsurance;
 use App\Models\VehiclePermit;
@@ -38,9 +40,41 @@ class SendExpiryNotifications extends Command
         $this->checkVehiclePermits($whatsAppService, $expiryTargetDate);
         $this->checkVehicleVltds($whatsAppService, $expiryTargetDate);
         $this->checkVehicleSpeedGovernors($whatsAppService, $expiryTargetDate);
+        $this->checkQuickVehicles($whatsAppService, $expiryTargetDate);
 
         $this->info('Finished checking for expiring documents.');
         Log::info('Finished SendExpiryNotifications command.');
+    }
+
+    // Quick Entry (LMV/MCWG) vehicles
+    private function checkQuickVehicles(WhatsAppService $service, Carbon $targetDate)
+    {
+        // document => [name in message, relation and date column of the same document on Vehicle]
+        $documents = [
+            'Insurance' => ['बीमा (Insurance)', 'insurances', 'end_date'],
+            'PUCC' => ['पी.यू.सी.सी. (PUCC)', 'puccs', 'valid_until'],
+            'Fitness' => ['फिटनेस सर्टिफिकेट (Fitness)', 'fitnesses', 'expiry_date'],
+            'Tax' => ['रोड टैक्स (Road Tax)', 'taxes', 'tax_upto'],
+        ];
+
+        foreach (QuickVehicle::DOCUMENTS as $type => $column) {
+            [$docName, $relation, $dateColumn] = $documents[$type];
+
+            foreach (QuickVehicle::whereDate($column, $targetDate)->get() as $record) {
+                // The same document may also be in the main vehicle records, which were already messaged above
+                $alreadySent = Vehicle::where('registration_no', $record->registration_no)
+                    ->whereHas('citizen', fn($q) => $q->where('mobile', $record->mobile))
+                    ->whereHas($relation, fn($q) => $q->whereDate($dateColumn, $targetDate))
+                    ->exists();
+                if ($alreadySent) {
+                    continue;
+                }
+
+                $expiryDate = $record->{$column}->format('d-m-Y');
+                $message = "प्रिय ग्राहक\nआपके वाहन {$record->registration_no} के {$docName} की वैधता\n{$expiryDate} को समाप्त हो जाएगा।\n\nसमय पर नवीनीकरण कराएं और\nचालान/क्लेम रिजेक्शन से बचें\n\nHARSHIT RTO & INSURANCE SERVICES\n7000175067 | 7999664014";
+                $service->sendTextMessage('91' . $record->mobile, $message, 'Vehicle INC');
+            }
+        }
     }
 
     private function checkLearnerLicenses(WhatsAppService $service, Carbon $targetDate)

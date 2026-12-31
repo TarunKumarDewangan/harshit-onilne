@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Container, Card, Form, Row, Col, Button, Table, Alert, Spinner, Badge, Pagination } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import api from '../services/apiClient';
@@ -22,7 +22,11 @@ const documentTypes = [
     'Fitness', 'Permit', 'VLTd', 'Speed Gov.', 'Tax'
 ];
 
+// Quick Entry records have their own ids, so the source must be part of the key
+const itemKey = (item) => `${item.source || ''}-${item.type}-${item.record_id}`;
+
 export default function ExpiryReportPage() {
+  const navigate = useNavigate();
   const [filters, setFilters] = useState({
     vehicle_no: '',
     start_date: '',
@@ -159,6 +163,10 @@ export default function ExpiryReportPage() {
 
   // --- START: ADD HANDLER FUNCTION TO OPEN THE CORRECT MODAL ---
   const handleUpdate = (item) => {
+    if (item.source === 'quick') {
+        navigate(`/quick-entry?search=${encodeURIComponent(item.identifier)}`);
+        return;
+    }
     setEditingRecord(item.full_record); // The backend now sends the full record data
     switch (item.type) {
         case 'Learner License': setShowLLEdit(true); break;
@@ -180,8 +188,7 @@ const handleSendNotice = async (item) => {
         return;
     }
 
-    const uniqueId = `${item.type}-${item.record_id}`;
-    setSendingNoticeId(uniqueId);
+    setSendingNoticeId(itemKey(item));
 
     try {
         const payload = {
@@ -347,7 +354,7 @@ const handleSendNotice = async (item) => {
               </tr>
             )}
             {!loading && items.length > 0 && items.map((item, index) => (
-              <tr key={`${item.type}-${item.record_id}`}>
+              <tr key={itemKey(item)}>
                 <td>{getRowNumber(index)}</td>
                 <td>
                   {item.citizen_id ? (
@@ -363,6 +370,7 @@ const handleSendNotice = async (item) => {
                   <Badge bg={item.type === 'Insurance' ? 'success' : 'warning'} text="dark">
                     {item.type || 'N/A'}
                   </Badge>
+                  {item.source === 'quick' && <Badge bg="secondary" className="ms-1">Quick</Badge>}
                 </td>
                 <td>{item.identifier || 'N/A'}</td>
                 <td>{item.expiry_date || '-'}</td>
@@ -376,9 +384,9 @@ const handleSendNotice = async (item) => {
                         variant="outline-info"
                         size="sm"
                         onClick={() => handleSendNotice(item)}
-                        disabled={sendingNoticeId === `${item.type}-${item.record_id}`}
+                        disabled={sendingNoticeId === itemKey(item)}
                     >
-                        {sendingNoticeId === `${item.type}-${item.record_id}` ? 'Sending...' : 'Send'}
+                        {sendingNoticeId === itemKey(item) ? 'Sending...' : 'Send'}
                     </Button>
                 </td>
               </tr>

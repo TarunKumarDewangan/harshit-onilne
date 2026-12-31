@@ -34,6 +34,7 @@ import LLRegistryPage from './pages/LLRegistryPage';
 import CreditPage from './pages/CreditPage';
 import WhatsAppLogsPage from './pages/WhatsAppLogsPage';
 import CategoryCorrectionPage from './pages/CategoryCorrectionPage';
+import QuickEntryPage from './pages/QuickEntryPage';
 
 
 function Shell({ children }) {
@@ -61,6 +62,7 @@ function Shell({ children }) {
                   {/* Added explicit menu item for Expiry Report for Admins/Managers */}
                   {isAdminOrManager && (
                     <>
+                      <Nav.Link as={Link} to="/quick-entry" className="fw-bold">Quick Entry</Nav.Link>
                       <Nav.Link as={Link} to="/reports/expiries" className="fw-bold text-danger">
                         Expiry Report
                       </Nav.Link>
@@ -152,6 +154,10 @@ export default function App() {
         <Route
           path="/admin/wa-logs"
           element={<PrivateRoute roles={['admin', 'manager']}><WhatsAppLogsPage /></PrivateRoute>}
+        />
+        <Route
+          path="/quick-entry"
+          element={<PrivateRoute roles={['admin', 'manager']}><QuickEntryPage /></PrivateRoute>}
         />
         <Route
           path="/corrections/category"
